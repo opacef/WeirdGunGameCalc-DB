@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weird Gun Game - Part Creator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        .card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #0f3460;
+        }
+        .card h2 {
+            color: #4ecdc4;
+            font-size: 16px;
+            margin-bottom: 16px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .row.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        .row.four {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+        .row.full {
+            grid-template-columns: 1fr;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            color: #a8b2d1;
+            margin-bottom: 4px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0a0a1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .stat-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 12px;
+            padding: 12px;
+            background: #0f1a2f;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .stat-group .stat-item label {
+            font-size: 11px;
+            color: #7a8aaa;
+        }
+        .stat-group .stat-item input {
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-primary {
+            background: #4ecdc4;
+            color: #1a1a2e;
+        }
+        .btn-primary:hover {
+            background: #45b8b0;
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: #2a2a4a;
+            color: #a8b2d1;
+        }
+        .btn-secondary:hover {
+            background: #3a3a5a;
+        }
+        .btn-danger {
+            background: #ff6b6b;
+            color: #1a1a2e;
+        }
+        .btn-danger:hover {
+            background: #e55555;
+        }
+        .btn-success {
+            background: #2ecc71;
+            color: #1a1a2e;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        .output-area {
+            background: #0a0a1a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+            position: relative;
+        }
+        .output-area pre {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            color: #a8b2d1;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 8px;
+            background: #0f0f1f;
+            border-radius: 4px;
+        }
+        .output-area .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 4px 12px;
+            background: #2a2a4a;
+            border: none;
+            border-radius: 4px;
+            color: #a8b2d1;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .output-area .copy-btn:hover {
+            background: #3a3a5a;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: #2ecc71;
+            color: #1a1a2e;
+            border-radius: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.error {
+            background: #ff6b6b;
+        }
+        .part-list {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .part-tag {
+            background: #0f3460;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #4ecdc4;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .part-tag .remove {
+            color: #ff6b6b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .part-tag .remove:hover {
+            color: #ff4444;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            accent-color: #4ecdc4;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-size: 13px;
+        }
+        .info-text {
+            color: #7a8aaa;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        @media (max-width: 700px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            .row.three {
+                grid-template-columns: 1fr;
+            }
+            .row.four {
+                grid-template-columns: 1fr 1fr;
+            }
+            .stat-group {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔫 Weird Gun Game — Part Creator</h1>
+
+        <!-- Part Type Selection -->
+        <div class="card">
+            <h2>Part Type</h2>
+            <div class="row three">
+                <div>
+                    <label>Part Type</label>
+                    <select id="partType">
+                        <option value="Barrels">Barrel</option>
+                        <option value="Magazines" selected>Magazine</option>
+                        <option value="Grips">Grip</option>
+                        <option value="Stocks">Stock</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Price Type</label>
+                    <select id="priceType">
+                        <option value="Free">Free</option>
+                        <option value="Coin" selected>Coin</option>
+                        <option value="WC">WC</option>
+                        <option value="Spin">Spin</option>
+                        <option value="Limited">Limited</option>
+                        <option value="Season Pass 1">Season Pass 1</option>
+                        <option value="Robux">Robux</option>
+                        <option value="Follow">Follow</option>
+                        <option value="Verify Discord">Verify Discord</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Category / Class</label>
+                    <select id="category">
+                        <option value="AR">AR</option>
+                        <option value="Sniper">Sniper</option>
+                        <option value="SMG">SMG</option>
+                        <option value="Shotgun">Shotgun</option>
+                        <option value="LMG">LMG</option>
+                        <option value="BR">BR</option>
+                        <option value="Weird">Weird</option>
+                        <option value="Sidearm">Sidearm</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>Part Name</label>
+                    <input type="text" id="partName" placeholder="e.g. Drum Mag" />
+                </div>
+                <div style="display: flex; align-items: end;">
+                    <button class="btn btn-primary" id="addPartBtn" style="width:100%;">➕ Add Part</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Input -->
+        <div class="card">
+            <h2>Stats (leave blank if not applicable)</h2>
+
+            <!-- Magazine-specific stats -->
+            <div id="magazineStats">
+                <div class="row three">
+                    <div>
+                        <label>Magazine Size</label>
+                        <input type="number" id="magSize" step="1" placeholder="e.g. 30" />
+                    </div>
+                    <div>
+                        <label>Reload Time (seconds)</label>
+                        <input type="number" id="reloadTime" step="0.1" placeholder="e.g. 2.4" />
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+            <!-- Common percentage stats -->
+            <div class="stat-group">
+                <div class="stat-item">
+                    <label>Damage %</label>
+                    <input type="number" id="statDamage" step="0.5" placeholder="e.g. 5" />
+                </div>
+                <div class="stat-item">
+                    <label>Range %</label>
+                    <input type="number" id="statRange" step="0.5" placeholder="e.g. 8" />
+                </div>
+                <div class="stat-item">
+                    <label>Recoil %</label>
+                    <input type="number" id="statRecoil" step="0.5" placeholder="e.g. -18" />
+                </div>
+                <div class="stat-item">
+                    <label>Reload Speed %</label>
+                    <input type="number" id="statReloadSpeed" step="0.5" placeholder="e.g. -10" />
+                </div>
+                <div class="stat-item">
+                    <label>Fire Rate %</label>
+                    <input type="number" id="statFireRate" step="0.5" placeholder="e.g. 4" />
+                </div>
+                <div class="stat-item">
+                    <label>Movement Speed %</label>
+                    <input type="number" id="statMoveSpeed" step="0.5" placeholder="e.g. 2.5" />
+                </div>
+                <div class="stat-item">
+                    <label>Spread %</label>
+                    <input type="number" id="statSpread" step="0.5" placeholder="e.g. -10" />
+                </div>
+                <div class="stat-item">
+                    <label>Health %</label>
+                    <input type="number" id="statHealth" step="0.5" placeholder="e.g. 5" />
+                </div>
+                <div class="stat-item">
+                    <label>Detection Radius %</label>
+                    <input type="number" id="statDetection" step="0.5" placeholder="e.g. -25" />
+                </div>
+                <div class="stat-item">
+                    <label>Equip Time %</label>
+                    <input type="number" id="statEquipTime" step="0.5" placeholder="e.g. 15" />
+                </div>
+                <div class="stat-item">
+                    <label>Pellets %</label>
+                    <input type="number" id="statPellets" step="0.5" placeholder="e.g. 100" />
+                </div>
+                <div class="stat-item">
+                    <label>Magazine Cap %</label>
+                    <input type="number" id="statMagCap" step="0.5" placeholder="e.g. -20" />
+                </div>
+                <!-- NEW FILTERS -->
+                <div class="stat-item">
+                    <label>Spin Up %</label>
+                    <input type="number" id="statSpinUp" step="0.1" placeholder="e.g. 0.35" />
+                </div>
+                <div class="stat-item">
+                    <label>Blast Radius %</label>
+                    <input type="number" id="statBlastRadius" step="0.5" placeholder="e.g. 10" />
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="clearStatsBtn">🗑️ Clear Stats</button>
+            </div>
+        </div>
+
+        <!-- Part List & Output -->
+        <div class="card">
+            <h2>Parts to Add</h2>
+            <div id="partListContainer" class="part-list"></div>
+            <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-success" id="generateJsonBtn">📋 Generate JSON</button>
+                <button class="btn btn-danger" id="clearAllBtn">🗑️ Clear All</button>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div class="card" id="outputCard" style="display:none;">
+            <h2>Output JSON</h2>
+            <div class="output-area">
+                <button class="copy-btn" id="copyBtn">📋 Copy</button>
+                <pre id="outputJson"></pre>
+            </div>
+            <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-secondary" id="closeOutputBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // --- State ---
+        let parts = [];
+
+        // --- DOM refs ---
+        const partType = document.getElementById('partType');
+        const priceType = document.getElementById('priceType');
+        const category = document.getElementById('category');
+        const partName = document.getElementById('partName');
+        const addPartBtn = document.getElementById('addPartBtn');
+
+        // Stats inputs
+        const magSize = document.getElementById('magSize');
+        const reloadTime = document.getElementById('reloadTime');
+        const statDamage = document.getElementById('statDamage');
+        const statRange = document.getElementById('statRange');
+        const statRecoil = document.getElementById('statRecoil');
+        const statReloadSpeed = document.getElementById('statReloadSpeed');
+        const statFireRate = document.getElementById('statFireRate');
+        const statMoveSpeed = document.getElementById('statMoveSpeed');
+        const statSpread = document.getElementById('statSpread');
+        const statHealth = document.getElementById('statHealth');
+        const statDetection = document.getElementById('statDetection');
+        const statEquipTime = document.getElementById('statEquipTime');
+        const statPellets = document.getElementById('statPellets');
+        const statMagCap = document.getElementById('statMagCap');
+        const statSpinUp = document.getElementById('statSpinUp');
+        const statBlastRadius = document.getElementById('statBlastRadius');
+
+        const partListContainer = document.getElementById('partListContainer');
+        const generateJsonBtn = document.getElementById('generateJsonBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const clearStatsBtn = document.getElementById('clearStatsBtn');
+        const outputCard = document.getElementById('outputCard');
+        const outputJson = document.getElementById('outputJson');
+        const copyBtn = document.getElementById('copyBtn');
+        const closeOutputBtn = document.getElementById('closeOutputBtn');
+        const toast = document.getElementById('toast');
+
+        // --- Helpers ---
+        function showToast(msg, isError = false) {
+            toast.textContent = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.className = 'toast';
+            }, 2500);
+        }
+
+        function getStatValue(input) {
+            const val = input.value.trim();
+            if (val === '') return null;
+            const num = parseFloat(val);
+            return isNaN(num) ? null : num;
+        }
+
+        function getStats() {
+            const stats = {};
+            const mappings = [
+                { key: 'Damage', input: statDamage },
+                { key: 'Range', input: statRange },
+                { key: 'Recoil', input: statRecoil },
+                { key: 'Reload_Speed', input: statReloadSpeed },
+                { key: 'Fire_Rate', input: statFireRate },
+                { key: 'Movement_Speed', input: statMoveSpeed },
+                { key: 'Spread', input: statSpread },
+                { key: 'Health', input: statHealth },
+                { key: 'Detection_Radius', input: statDetection },
+                { key: 'Equip_Time', input: statEquipTime },
+                { key: 'Pellets', input: statPellets },
+                { key: 'Magazine_Cap', input: statMagCap },
+                { key: 'Spin_Up', input: statSpinUp },
+                { key: 'Blast_Radius', input: statBlastRadius }
+            ];
+            for (const m of mappings) {
+                const val = getStatValue(m.input);
+                if (val !== null) stats[m.key] = val;
+            }
+            return stats;
+        }
+
+        function getMagazineStats() {
+            const stats = {};
+            const magSizeVal = getStatValue(magSize);
+            if (magSizeVal !== null) stats['Magazine_Size'] = magSizeVal;
+            const reloadVal = getStatValue(reloadTime);
+            if (reloadVal !== null) stats['Reload_Time'] = reloadVal;
+            return stats;
+        }
+
+        function clearStats() {
+            document.querySelectorAll('.stat-group input, #magSize, #reloadTime').forEach(inp => inp.value = '');
+        }
+
+        function renderPartList() {
+            if (parts.length === 0) {
+                partListContainer.innerHTML = '<span style="color:#7a8aaa;font-size:14px;">No parts added yet.</span>';
+                return;
+            }
+            partListContainer.innerHTML = parts.map((p, i) => {
+                const statStr = Object.keys(p)
+                    .filter(k => !['Price_Type', 'Name', 'Category'].includes(k))
+                    .map(k => `${k}: ${p[k]}`)
+                    .join(', ');
+                return `<span class="part-tag">${p.Name} (${p.Category}) ${statStr ? '— ' + statStr : ''} <span class="remove" data-index="${i}">✕</span></span>`;
+            }).join('');
+            // Attach remove events
+            document.querySelectorAll('.part-tag .remove').forEach(el => {
+                el.addEventListener('click', () => {
+                    const idx = parseInt(el.dataset.index);
+                    parts.splice(idx, 1);
+                    renderPartList();
+                    showToast('Part removed');
+                });
+            });
+        }
+
+        // --- Add Part ---
+        function addPart() {
+            const name = partName.value.trim();
+            if (!name) {
+                showToast('Please enter a part name.', true);
+                return;
+            }
+
+            const type = partType.value;
+            const price = priceType.value;
+            const cat = category.value;
+
+            let part = {
+                Price_Type: price,
+                Name: name,
+                Category: cat,
+            };
+
+            // Add stats based on type
+            if (type === 'Magazines') {
+                const magStats = getMagazineStats();
+                const pctStats = getStats();
+                // Remove Magazine_Cap from pctStats if present
+                delete pctStats['Magazine_Cap'];
+                Object.assign(part, magStats, pctStats);
+            } else {
+                const stats = getStats();
+                Object.assign(part, stats);
+            }
+
+            // Remove any keys with null/undefined values
+            for (const k in part) {
+                if (part[k] === null || part[k] === undefined) delete part[k];
+            }
+
+            // Check if part already exists (by name + category)
+            const exists = parts.some(p => p.Name === part.Name && p.Category === part.Category);
+            if (exists) {
+                showToast(`Part "${part.Name}" already exists in this category.`, true);
+                return;
+            }
+
+            parts.push(part);
+            renderPartList();
+            partName.value = '';
+            clearStats();
+            showToast(`Added "${name}"`);
+        }
+
+        // --- Generate JSON ---
+        function generateJson() {
+            if (parts.length === 0) {
+                showToast('Add at least one part first.', true);
+                return;
+            }
+
+            const type = partType.value;
+            const jsonObj = {};
+            jsonObj[type] = parts;
+
+            const output = JSON.stringify(jsonObj, null, 2);
+            outputJson.textContent = output;
+            outputCard.style.display = 'block';
+            outputCard.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Generated JSON for ${parts.length} part(s)`);
+        }
+
+        // --- Copy ---
+        function copyJson() {
+            const text = outputJson.textContent;
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!');
+            }).catch(() => {
+                // Fallback
+                const range = document.createRange();
+                range.selectNode(outputJson);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            });
+        }
+
+        // --- Clear All ---
+        function clearAll() {
+            if (parts.length === 0) return;
+            if (confirm('Remove all parts?')) {
+                parts = [];
+                renderPartList();
+                outputCard.style.display = 'none';
+                showToast('Cleared all parts');
+            }
+        }
+
+        // --- Event listeners ---
+        addPartBtn.addEventListener('click', addPart);
+
+        partName.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addPart();
+        });
+
+        clearStatsBtn.addEventListener('click', clearStats);
+
+        generateJsonBtn.addEventListener('click', generateJson);
+
+        clearAllBtn.addEventListener('click', clearAll);
+
+        copyBtn.addEventListener('click', copyJson);
+
+        closeOutputBtn.addEventListener('click', () => {
+            outputCard.style.display = 'none';
+        });
+
+        // --- Auto-detect part type changes ---
+        function updateMagazineFields() {
+            const isMag = partType.value === 'Magazines';
+            document.getElementById('magazineStats').style.display = isMag ? 'block' : 'none';
+            // Hide Magazine_Cap for magazines
+            const magCapLabel = document.querySelector('.stat-item:nth-child(12)');
+            if (magCapLabel) {
+                magCapLabel.style.display = isMag ? 'none' : 'block';
+            }
+        }
+        partType.addEventListener('change', updateMagazineFields);
+        updateMagazineFields();
+
+        // --- Keyboard shortcut ---
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (document.activeElement === partName) {
+                    addPart();
+                } else {
+                    generateJson();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
