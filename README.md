@@ -1,5 +1,5 @@
-# WeirdGunGameCalc
-> A tool to bruteforce all combinations of guns in the roblox game "Weird Gun Game"
+# WeirdGunGameCalc-DB
+> A Database for a tool to bruteforce all combinations of guns in the roblox game "Weird Gun Game"
 
 ## About
 
