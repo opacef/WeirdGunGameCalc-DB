@@ -16,5 +16,7 @@ This fork exists purely to help others maintain and locally host the WGG calc.
 **WeirdGunGameCalc has been adapted to run on the web! Try it out [here](https://wggcalc.tongsima.com)!**
 
 My personal attempt at documenting Web usage and local hosting can be found at https://docs.google.com/document/d/1Y8lnxPUA-4WuLCav6WL2sPEz-sDkEDgjZRrirjJdwn0/edit?usp=sharing
+
 Adding parts can be done manually or with the help of 'Part adder.html'
+
 For user convenience when selfhosting, the makefile has been compiled and placed inside the web/src/lib folder.
